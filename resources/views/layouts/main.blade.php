@@ -11,25 +11,95 @@
     
     <!-- Vite CSS -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <!-- Force cache refresh -->
+    <!-- Aggressive floating WhatsApp removal -->
     <script>
-        // Force refresh any cached floating elements
-        document.addEventListener('DOMContentLoaded', function() {
-            // Remove any floating action buttons that might be cached
-            const floatingElements = document.querySelectorAll('[class*="floating"], [class*="fab"], [href*="wa.me"], [onclick*="whatsapp"]');
-            floatingElements.forEach(el => el.remove());
+        // Ultra aggressive floating WhatsApp removal
+        function removeFloatingWhatsApp() {
+            // Remove by class patterns
+            const classPatterns = ['floating', 'fab', 'whatsapp', 'wa-float', 'chat-float', 'widget'];
+            classPatterns.forEach(pattern => {
+                document.querySelectorAll(`[class*="${pattern}"]`).forEach(el => {
+                    if (el.innerHTML && (el.innerHTML.toLowerCase().includes('whatsapp') || 
+                        el.innerHTML.includes('fa-whatsapp') || 
+                        el.innerHTML.includes('wa.me'))) {
+                        el.remove();
+                    }
+                });
+            });
             
-            // Remove any fixed positioned elements that look like floating buttons
-            const fixedElements = document.querySelectorAll('div[style*="position: fixed"], a[style*="position: fixed"]');
-            fixedElements.forEach(el => {
-                const style = el.style.cssText || '';
-                if (style.includes('bottom') && style.includes('right') && 
-                    (el.innerHTML.includes('whatsapp') || el.innerHTML.includes('fa-whatsapp') || 
-                     el.href && el.href.includes('wa.me'))) {
+            // Remove by href patterns
+            document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], a[href*="api.whatsapp"]').forEach(el => el.remove());
+            
+            // Remove by onclick patterns
+            document.querySelectorAll('[onclick*="whatsapp"], [onclick*="wa.me"]').forEach(el => el.remove());
+            
+            // Remove fixed positioned elements with WhatsApp content
+            document.querySelectorAll('div, a, button, span').forEach(el => {
+                const style = window.getComputedStyle(el);
+                if (style.position === 'fixed' && 
+                    (style.bottom !== 'auto' || style.right !== 'auto') &&
+                    (el.innerHTML && (el.innerHTML.toLowerCase().includes('whatsapp') || 
+                     el.innerHTML.includes('fa-whatsapp') ||
+                     el.innerHTML.includes('wa.me') ||
+                     el.className.toLowerCase().includes('whatsapp')))) {
                     el.remove();
                 }
             });
+            
+            // Remove by ID patterns
+            const idPatterns = ['whatsapp', 'wa-widget', 'chat-widget', 'floating-wa'];
+            idPatterns.forEach(pattern => {
+                const el = document.getElementById(pattern);
+                if (el) el.remove();
+            });
+            
+            // Remove elements with WhatsApp icons
+            document.querySelectorAll('i.fa-whatsapp, i.fab.fa-whatsapp').forEach(el => {
+                let parent = el.parentElement;
+                while (parent && parent !== document.body) {
+                    const style = window.getComputedStyle(parent);
+                    if (style.position === 'fixed') {
+                        parent.remove();
+                        break;
+                    }
+                    parent = parent.parentElement;
+                }
+            });
+        }
+        
+        // Run immediately
+        removeFloatingWhatsApp();
+        
+        // Run after DOM is loaded
+        document.addEventListener('DOMContentLoaded', removeFloatingWhatsApp);
+        
+        // Run after window loads (in case scripts inject later)
+        window.addEventListener('load', function() {
+            setTimeout(removeFloatingWhatsApp, 1000);
+            setTimeout(removeFloatingWhatsApp, 3000);
+            setTimeout(removeFloatingWhatsApp, 5000);
         });
+        
+        // Monitor for dynamically added elements
+        if (window.MutationObserver) {
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'childList') {
+                        mutation.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1) { // Element node
+                                const el = node;
+                                if (el.innerHTML && (el.innerHTML.toLowerCase().includes('whatsapp') || 
+                                    el.innerHTML.includes('fa-whatsapp') || 
+                                    el.innerHTML.includes('wa.me'))) {
+                                    setTimeout(() => el.remove(), 100);
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
     </script>
     
     <!-- Font Awesome -->
@@ -39,6 +109,32 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
+        /* Block all floating WhatsApp elements */
+        [class*="whatsapp"],
+        [class*="wa-float"],
+        [class*="floating"][href*="wa.me"],
+        [class*="floating"][onclick*="whatsapp"],
+        a[href*="wa.me"],
+        a[href*="whatsapp"],
+        a[href*="api.whatsapp"],
+        #whatsapp,
+        #wa-widget,
+        #chat-widget,
+        #floating-wa,
+        .fab.fa-whatsapp,
+        i.fa-whatsapp {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        
+        /* Block fixed positioned elements that might be floating WhatsApp */
+        div[style*="position: fixed"][style*="bottom"][style*="right"]:has(i.fa-whatsapp),
+        a[style*="position: fixed"][style*="bottom"][style*="right"]:has(i.fa-whatsapp) {
+            display: none !important;
+        }
+        
         body {
             font-family: 'Inter', sans-serif;
         }
