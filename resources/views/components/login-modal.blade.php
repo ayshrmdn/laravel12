@@ -723,9 +723,6 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
             const msg = data.message || (data.errors ? Object.values(data.errors).flat().join('\n') : 'Login gagal');
             throw new Error(msg);
         }
-        if (window.showToast && data.toast) {
-            window.showToast(data.toast);
-        }
         setTimeout(() => { window.location.href = data.redirect || '{{ route('dashboard') }}'; }, 300);
     } catch (err) {
         alert(err.message);
@@ -776,9 +773,6 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         if (!res.ok || !data.success) {
             const msg = data.message || (data.errors ? Object.values(data.errors).flat().join('\n') : 'Registrasi gagal');
             throw new Error(msg);
-        }
-        if (window.showToast && data.toast) {
-            window.showToast(data.toast);
         }
         setTimeout(() => { window.location.href = data.redirect || '{{ route('dashboard') }}'; }, 350);
     } catch (err) {

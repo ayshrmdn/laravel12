@@ -1204,13 +1204,15 @@ document.addEventListener('DOMContentLoaded', function() {
         let localTime = '';
         if (timeHM) {
             localTime = timeHM;
-        } else {
+        } else if (createdAtIso) {
             try {
-                const dateObj = createdAtIso ? new Date(createdAtIso) : new Date();
+                const dateObj = new Date(createdAtIso);
                 localTime = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
             } catch (_) {
-                localTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+                localTime = '--:--';
             }
+        } else {
+            localTime = '--:--';
         }
         
         messageElement.innerHTML = `

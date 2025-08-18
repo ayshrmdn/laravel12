@@ -297,11 +297,7 @@
                     <i class="fab fa-telegram-plane"></i>
                 </div>
             </a>
-            <a href="#" class="cyber-social-btn" data-platform="whatsapp">
-                <div class="cyber-social-icon">
-                    <i class="fab fa-whatsapp"></i>
-                </div>
-            </a>
+
         </div>
         
         <!-- Version Info -->
@@ -574,14 +570,7 @@
     color: #0088cc;
 }
 
-.cyber-social-btn[data-platform="whatsapp"]:hover {
-    border-color: #25d366;
-    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
-}
 
-.cyber-social-btn[data-platform="whatsapp"]:hover .cyber-social-icon {
-    color: #25d366;
-}
 
 /* Cyber Login/Register Buttons */
 .cyber-login-btn, .cyber-register-btn {
