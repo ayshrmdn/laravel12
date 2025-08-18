@@ -4,10 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>@yield('title', 'MPOELOT - Situs Game Online Terpercaya')</title>
     
     <!-- Vite CSS -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Force cache refresh -->
+    <script>
+        // Force refresh any cached floating elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Remove any floating action buttons that might be cached
+            const floatingElements = document.querySelectorAll('[class*="floating"], [class*="fab"], [href*="wa.me"], [onclick*="whatsapp"]');
+            floatingElements.forEach(el => el.remove());
+            
+            // Remove any fixed positioned elements that look like floating buttons
+            const fixedElements = document.querySelectorAll('div[style*="position: fixed"], a[style*="position: fixed"]');
+            fixedElements.forEach(el => {
+                const style = el.style.cssText || '';
+                if (style.includes('bottom') && style.includes('right') && 
+                    (el.innerHTML.includes('whatsapp') || el.innerHTML.includes('fa-whatsapp') || 
+                     el.href && el.href.includes('wa.me'))) {
+                    el.remove();
+                }
+            });
+        });
+    </script>
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -277,27 +300,11 @@
             box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
         }
         
-        /* Floating animation for buttons */
-        @keyframes buttonFloat {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-3px);
-            }
-        }
+
         
-        .cyber-auth-btn:not(:hover) {
-            animation: buttonFloat 4s ease-in-out infinite;
-        }
+
         
-        .cyber-auth-btn:nth-child(1) {
-            animation-delay: 0s;
-        }
-        
-        .cyber-auth-btn:nth-child(2) {
-            animation-delay: 1s;
-        }
+
         
         /* Game Card Hover Effect */
         .game-card {
